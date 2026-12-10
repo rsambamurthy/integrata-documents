@@ -1,0 +1,4 @@
+/* Integrata Documents: the product accent only (STANDARD.md §2.2). Everything else comes from @integrata/ui. */
+[data-product="documents"] { --ig-accent: #b45309; }
+.center-page { display: grid; place-items: center; min-height: 60vh; }
+.code-list { font-family: ui-monospace, monospace; }

@@ -1,0 +1,47 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: vendor, POSTGRES_PASSWORD: vendor, POSTGRES_DB: integrata_documents_test }
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U vendor" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit and API tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: |
+          PGPASSWORD=vendor psql -h localhost -p 5433 -U vendor -d integrata_documents_test -c 'CREATE DATABASE integrata_documents_e2e'
+          E2E_HOOKS=1 NODE_ENV=development PORT=4600 PUBLIC_URL=http://localhost:4600 \
+            DATABASE_URL=postgresql://vendor:vendor@localhost:5433/integrata_documents_e2e \
+            SECRETS_KEY=ZG9jdW1lbnRzLXRlc3Qta2V5LTAxMjM0NTY3ODlhYmM= node server/dist/main.js > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:4600/api/health && break; sleep 1; done
+          npx playwright test
+      - name: Security audit (production dependencies; exceptions with reasons in audit-allow.json)
+        run: npx integrata-audit
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: test-results, path: "test-results\nserver.log", if-no-files-found: ignore }
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t integrata-documents .

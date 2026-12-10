@@ -1,0 +1,50 @@
+{
+  "name": "integrata-documents",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Integrata Documents: document management for companies — folders, access, versions, search and audit",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch server/src/main.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "tsc -p server/tsconfig.json && vite build --config web/vite.config.ts",
+    "start": "node server/dist/main.js",
+    "typecheck": "tsc --noEmit -p server/tsconfig.json && tsc --noEmit -p web/tsconfig.json",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "cli": "node server/dist/cli.js",
+    "audit": "integrata-audit"
+  },
+  "dependencies": {
+    "@integrata/server-kit": "https://codeload.github.com/rsambamurthy/integrata-platform/tar.gz/9e78477835cb90782690e615def73636765944f0",
+    "@integrata/ui": "https://codeload.github.com/rsambamurthy/integrata-platform/tar.gz/ecede2acde1c3872c16771d6e019a2675d3d8266",
+    "drizzle-orm": "^0.45.4",
+    "express": "^4.22.3",
+    "pg": "^8.23.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/express": "^4.17.25",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@types/supertest": "^7.2.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "drizzle-kit": "^0.31.11",
+    "otplib": "^13.6.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.4"
+  }
+}
